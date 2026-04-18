@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Optimist's Journey</title>
+    <!-- Load Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Custom Animations */
+        .fade-in { animation: fadeIn 0.4s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        .slide-up { animation: slideUp 0.6s ease-out; }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        
+        .spin-slow { animation: spin 10s linear infinite; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        
+        #app-container { transition: opacity 0.4s ease-in-out; }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-amber-50 font-sans selection:bg-amber-200 selection:text-amber-900 flex flex-col items-center justify-center overflow-x-hidden">
+
+    <!-- Game Container -->
+    <div id="app-container" class="w-full h-full flex items-center justify-center p-4"></div>
+
+    <script>
+        // --- Game Data (10 Scenarios) ---
+        const scenarios = [
+            {
+                id: 1, icon: 'briefcase', title: "The Sudden Layoff",
+                situation: "You log in on Monday morning to find an email saying your role was eliminated due to company restructuring. Your access is revoked, and you are suddenly without an income.",
+                options: [
+                    { text: "Panic, beat yourself up, and immediately send out 100 generic resumes.", response: "While taking action is a natural instinct, panic often leads to poor fits and burnout." },
+                    { text: "Spend the day in bed binge-watching sad movies, feeling completely defeated.", response: "It's completely okay to grieve the loss of stability, but getting stuck there won't serve you." },
+                    { text: "Take a deep breath, go for a walk, and write down what you actually liked doing at that job.", response: "Excellent instinct. You are already finding clarity in the chaos." }
+                ],
+                silverLining: "Losing a job is terrifying, but it's also a rare, blank slate. The routine that kept you comfortable is gone, leaving room for the things you truly want to pursue. This is a forced reset—an opportunity to intentionally upgrade your career and life path rather than just maintaining the status quo."
+            },
+            {
+                id: 2, icon: 'cloud-rain', title: "The Breakdown in the Storm",
+                situation: "You're driving to an important meeting. Suddenly, your engine sputters and dies on a deserted road. Then, a torrential downpour begins. You have zero cell service.",
+                options: [
+                    { text: "Punch the steering wheel and yell in frustration at your terrible luck.", response: "Venting frustration is natural, though it won't fix the engine or stop the rain." },
+                    { text: "Sit anxiously, constantly checking your phone for a single bar of signal, stressing about the meeting.", response: "Worrying about a meeting you cannot physically attend only drains your energy." },
+                    { text: "Recline the seat, listen to the rain drum on the roof, and wait for the storm to pass.", response: "You've embraced the reality of the situation. There is peace in surrender." }
+                ],
+                silverLining: "The meeting is missed, and the car needs fixing. But right now, in this exact moment, you are completely unreachable. In our hyper-connected world, a forced pause is an incredibly rare gift. The sound of the rain is calming. You just get to *be*. No emails, no expectations."
+            },
+            {
+                id: 3, icon: 'compass', title: "The Crushing Rejection",
+                situation: "You poured your heart and soul into a creative project for six months. You finally present it, only for the reviewer to tear it apart and reject it completely.",
+                options: [
+                    { text: "Throw the project in the trash and vow never to try anything creative again.", response: "Taking it personally makes sense when you care, but giving up robs the world of your potential." },
+                    { text: "Argue with the reviewer in your head, convincing yourself they just 'don't get it.'", response: "Defensiveness protects your ego, but it also blocks you from growing." },
+                    { text: "Swallow your pride and ask them for specific feedback on what didn't work.", response: "A brave and powerful choice. You are separating your self-worth from the work." }
+                ],
+                silverLining: "Rejection stings deeply because you cared. But this 'no' is actually incredibly valuable data. You've just discovered exactly what doesn't work, which is half the battle. The project isn't a failure; it's a prototype. You are now significantly closer to a 'yes'."
+            },
+            {
+                id: 4, icon: 'heart-crack', title: "The Unexpected Heartbreak",
+                situation: "Your long-term partner sits you down and tells you they don't see a future together anymore. They leave, and your home suddenly feels huge and empty.",
+                options: [
+                    { text: "Beg them to stay, promising to change whatever they want about you.", response: "Bargaining with your authentic self to keep someone who wants to leave will only hurt you more." },
+                    { text: "Immediately download a dating app to distract yourself from the pain.", response: "A quick distraction might numb the sting, but it prevents you from truly healing." },
+                    { text: "Call your best friend, let yourself cry, and feel the weight of the loss.", response: "Facing the grief head-on is the hardest, but healthiest, way through it." }
+                ],
+                silverLining: "The space they left behind feels like a dark void right now, but it's actually room to grow. You compromised parts of yourself in that relationship. Now, you have the absolute freedom to rediscover who you are when nobody else is watching. This heartbreak is making necessary space for the right person."
+            },
+            {
+                id: 5, icon: 'plane', title: "The Missed Flight",
+                situation: "After a year of saving, you arrive at the airport for your dream vacation, only to realize your passport is expired. You are denied boarding.",
+                options: [
+                    { text: "Have a public meltdown at the check-in counter, demanding an impossible exception.", response: "Anger directed at the staff might feel releasing, but it won't change international law." },
+                    { text: "Go home, unpack in silence, and refuse to leave the house all week.", response: "Punishing yourself for an honest mistake turns a missed trip into a miserable week." },
+                    { text: "Accept the loss, book a cheap local hotel, and play tourist in your own city.", response: "What an incredible pivot. You are refusing to let the circumstances dictate your joy." }
+                ],
+                silverLining: "Adventure isn't a location; it's a mindset. This detour breaks the illusion that everything must go perfectly to be enjoyable. You now have a week of unexpected free time. The universe just handed you an unscripted, chaotic, and completely unique staycation."
+            },
+            {
+                id: 6, icon: 'users', title: "The Public Blunder",
+                situation: "You make a significant and embarrassing mistake during a large, important presentation, and everyone in the room notices.",
+                options: [
+                    { text: "Freeze, rush through the rest, and hide in the bathroom afterward in shame.", response: "Escaping feels safe in the moment, but it amplifies the shame and prevents recovery." },
+                    { text: "Pretend it didn't happen and aggressively push forward, hoping no one brings it up.", response: "Ignoring it makes the elephant in the room larger and disconnects you from the audience." },
+                    { text: "Pause, laugh at yourself, explicitly correct the mistake, and comfortably move on.", response: "Vulnerability and humor diffuse tension instantly. You've reclaimed the room." }
+                ],
+                silverLining: "Everyone makes mistakes, but few know how to handle them with grace. By owning your blunder, you showed authenticity. People don't connect with perfection; they connect with humanity. You just made yourself far more relatable and trustworthy, turning a misstep into a masterclass in confidence."
+            },
+            {
+                id: 7, icon: 'home', title: "The Burst Pipe",
+                situation: "You return home from a long day to find a pipe has burst, soaking your floors and ruining some cherished, uninsured belongings.",
+                options: [
+                    { text: "Scream at the unfairness of the universe and collapse on the wet floor.", response: "The initial shock is overwhelming, but despair won't stop the water from spreading." },
+                    { text: "Blame the landlord or the plumber and spend the next hour drafting an angry email.", response: "Channeling fear into anger is a distraction from the immediate, necessary cleanup." },
+                    { text: "Turn off the main water valve, take a deep breath, and start making calls for help.", response: "Action in the face of chaos is the first and most crucial step to regaining control." }
+                ],
+                silverLining: "Possessions are ultimately temporary, but your ability to handle a crisis is permanent. This disaster forces a massive reset of your environment and gives you a chance to rebuild intentionally. It reminds you of what truly matters: you are safe, and material things can be replaced."
+            },
+            {
+                id: 8, icon: 'users', title: "The Betrayed Trust",
+                situation: "You discover a supposedly close friend has been spreading unfair rumors about you behind your back for months.",
+                options: [
+                    { text: "Immediately post a vague, angry rant on social media to get back at them.", response: "Retaliation only creates a bigger, messier fire and lowers you to their level." },
+                    { text: "Cut them off without a word and build walls around your heart.", response: "Protecting yourself is important, but permanent isolation isn't the cure for betrayal." },
+                    { text: "Confront them calmly, state your boundaries clearly, and step away.", response: "A mature response respects both your own dignity and the truth." }
+                ],
+                silverLining: "Losing a friend to betrayal is a painful sting, but it's also a powerful, necessary filter. The universe has revealed someone who wasn't truly in your corner. This clears out toxic energy from your life, making room for authentic relationships built on mutual respect. The truth always outlasts gossip."
+            },
+            {
+                id: 9, icon: 'trophy', title: "The Finish Line",
+                situation: "After training for months for a major physical goal, you get a minor injury the week before and cannot participate.",
+                options: [
+                    { text: "Throw away all your gear and decide you're just not meant to be an athlete.", response: "Letting one setback define your identity is a harsh and untrue punishment." },
+                    { text: "Go anyway, push through the pain, and risk a severe, permanent injury.", response: "Ego is a dangerous master; your long-term health is vastly more important than one day." },
+                    { text: "Cheer for others on race day and pivot to a new, low-impact recovery goal.", response: "You are prioritizing your well-being while staying graciously connected to the community." }
+                ],
+                silverLining: "The medal is just a piece of metal, but the discipline, strength, and endurance you built over months of training belong to you forever. An injury is a detour, not a dead end. Your body is asking for rest, and honoring that shows profound self-respect. The starting line will be there next time."
+            },
+            {
+                id: 10, icon: 'coffee', title: "The Morning Disaster",
+                situation: "You are already running late for work when you spill a full cup of hot coffee all over your only clean, professional outfit.",
+                options: [
+                    { text: "Scream, throw the mug, and decide the entire day is officially ruined.", response: "Declaring the day ruined at 8 AM virtually guarantees that it will be." },
+                    { text: "Cry over the sink while scrubbing the stain frantically, paralyzed by stress.", response: "Panic clouds your judgment and wastes the precious few minutes you have left." },
+                    { text: "Laugh at the absurdity, grab a slightly wrinkled backup shirt, and walk out the door.", response: "A sense of humor is the ultimate, bulletproof shield against daily friction." }
+                ],
+                silverLining: "It's just coffee. In the grand scheme of your life, this moment is a tiny blip. But it serves as a wonderful test of your emotional agility. By refusing to let a spilled drink derail your mindset, you prove to yourself that you are the architect of your mood. You walk into the day armed with a funny story rather than a dark cloud."
+            }
+        ];
+
+        // --- Game State ---
+        let gameState = 'start'; // 'start', 'playing', 'end'
+        let currentStep = 0;
+        let phase = 'choice'; // 'choice', 'outcome'
+        let selectedOption = null;
+
+        const appContainer = document.getElementById('app-container');
+
+        // --- Rendering Logic ---
+        function render() {
+            let html = '';
+
+            if (gameState === 'start') {
+                html = `
+                    <div class="flex flex-col items-center justify-center text-center space-y-8 max-w-2xl mx-auto px-4 py-12 fade-in">
+                        <div class="bg-amber-100 p-6 rounded-full shadow-lg mb-4">
+                            <i data-lucide="sun" class="w-20 h-20 text-amber-500 spin-slow"></i>
+                        </div>
+                        <h1 class="text-5xl font-extrabold text-slate-800 tracking-tight">The Optimist's Journey</h1>
+                        <p class="text-xl text-slate-600 leading-relaxed">
+                            Life is full of unexpected detours, closed doors, and sudden storms. 
+                            In this interactive story, you will face ten harsh realities. 
+                            How you react is up to you, but the destination is always the light.
+                        </p>
+                        <button onclick="startGame()" class="mt-8 px-8 py-4 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-full text-lg transition-all transform hover:scale-105 shadow-lg flex items-center gap-2">
+                            Begin the Journey <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                `;
+            } else if (gameState === 'playing') {
+                const scenario = scenarios[currentStep];
+                const progressWidth = ((currentStep) / scenarios.length) * 100;
+
+                html = `
+                    <div class="max-w-3xl mx-auto w-full px-4 py-8 flex flex-col h-full justify-center">
+                        <div class="w-full bg-slate-200 rounded-full h-2 mb-8">
+                            <div class="bg-amber-400 h-2 rounded-full transition-all duration-500 ease-out" style="width: ${progressWidth}%"></div>
+                        </div>
+                `;
+
+                if (phase === 'choice') {
+                    html += `
+                        <div class="space-y-8 fade-in">
+                            <div class="bg-white rounded-2xl p-8 shadow-xl border border-slate-100 relative overflow-hidden">
+                                <div class="absolute top-0 left-0 w-2 h-full bg-slate-800"></div>
+                                <div class="flex items-center gap-4 mb-6">
+                                    <div class="p-3 bg-slate-100 rounded-xl">
+                                        <i data-lucide="${scenario.icon}" class="w-12 h-12 text-slate-700"></i>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-semibold text-slate-400 uppercase tracking-wider">Chapter ${currentStep + 1}</p>
+                                        <h2 class="text-3xl font-bold text-slate-800">${scenario.title}</h2>
+                                    </div>
+                                </div>
+                                <p class="text-xl text-slate-700 leading-relaxed">${scenario.situation}</p>
+                            </div>
+
+                            <div class="space-y-4">
+                                <h3 class="text-lg font-medium text-slate-500 px-2">How do you react?</h3>
+                                ${scenario.options.map((opt, idx) => `
+                                    <button onclick="handleChoice(${idx})" class="w-full text-left p-6 bg-white hover:bg-slate-50 rounded-xl shadow-md border border-slate-200 transition-all hover:border-amber-300 hover:-translate-y-1 group">
+                                        <div class="flex items-center gap-4">
+                                            <div class="w-8 h-8 rounded-full border-2 border-slate-300 group-hover:border-amber-400 flex items-center justify-center text-slate-400 group-hover:text-amber-500 transition-colors">${idx + 1}</div>
+                                            <p class="text-lg text-slate-700 font-medium">${opt.text}</p>
+                                        </div>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    html += `
+                        <div class="space-y-8 slide-up">
+                            <div class="bg-slate-800 rounded-2xl p-8 shadow-xl text-white">
+                                <p class="text-slate-400 text-sm mb-2 uppercase tracking-wide font-semibold">Your Reaction</p>
+                                <p class="text-lg italic mb-4">"${selectedOption.text}"</p>
+                                <p class="text-amber-300 font-medium">${selectedOption.response}</p>
+                            </div>
+
+                            <div class="bg-gradient-to-br from-amber-50 to-yellow-100 rounded-2xl p-8 shadow-xl border border-amber-200 relative overflow-hidden">
+                                <div class="absolute -top-12 -right-12 text-amber-200 opacity-50">
+                                    <i data-lucide="sun" class="w-48 h-48"></i>
+                                </div>
+                                <div class="relative z-10">
+                                    <div class="flex items-center gap-3 mb-4">
+                                        <i data-lucide="sparkles" class="w-6 h-6 text-amber-500"></i>
+                                        <h3 class="text-2xl font-bold text-amber-900">The Silver Lining</h3>
+                                    </div>
+                                    <p class="text-xl text-amber-950 leading-relaxed font-serif">${scenario.silverLining}</p>
+                                </div>
+                            </div>
+
+                            <div class="flex justify-end">
+                                <button onclick="nextScenario()" class="px-8 py-4 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-full text-lg transition-all shadow-lg flex items-center gap-2">
+                                    ${currentStep < scenarios.length - 1 ? 'Continue Journey' : 'Conclude Journey'} 
+                                    <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }
+                html += `</div>`;
+            } else if (gameState === 'end') {
+                html = `
+                    <div class="flex flex-col items-center justify-center text-center space-y-8 max-w-2xl mx-auto px-4 py-12 fade-in">
+                        <div class="bg-green-100 p-6 rounded-full shadow-lg mb-4 text-green-500">
+                            <i data-lucide="heart" class="w-20 h-20 fill-current"></i>
+                        </div>
+                        <h1 class="text-5xl font-extrabold text-slate-800 tracking-tight">Perspective Shifted.</h1>
+                        <p class="text-xl text-slate-600 leading-relaxed">
+                            You've navigated through rejection, loss, delays, and heartbreak. 
+                            While you cannot control the storms that roll into your life, you always maintain absolute control over where you choose to look.
+                        </p>
+                        <div class="bg-white p-6 rounded-xl shadow-md border border-slate-100 w-full mt-8">
+                            <p class="text-lg font-medium text-slate-800 font-serif italic">
+                                "The optimist sees the opportunity in every difficulty."
+                            </p>
+                        </div>
+                        <button onclick="restartGame()" class="mt-8 px-8 py-4 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold rounded-full text-lg transition-all shadow flex items-center gap-2">
+                            <i data-lucide="refresh-ccw" class="w-5 h-5"></i> Play Again
+                        </button>
+                    </div>
+                `;
+            }
+
+            appContainer.innerHTML = html;
+            lucide.createIcons(); // Initialize icons after rendering HTML
+        }
+
+        // --- Transitions ---
+        function triggerTransition(callback) {
+            appContainer.style.opacity = 0;
+            setTimeout(() => {
+                callback();
+                render();
+                appContainer.style.opacity = 1;
+            }, 400);
+        }
+
+        // --- Game Actions ---
+        window.startGame = function() {
+            triggerTransition(() => {
+                gameState = 'playing';
+                currentStep = 0;
+                phase = 'choice';
+            });
+        };
+
+        window.handleChoice = function(index) {
+            triggerTransition(() => {
+                selectedOption = scenarios[currentStep].options[index];
+                phase = 'outcome';
+            });
+        };
+
+        window.nextScenario = function() {
+            triggerTransition(() => {
+                if (currentStep < scenarios.length - 1) {
+                    currentStep++;
+                    phase = 'choice';
+                    selectedOption = null;
+                } else {
+                    gameState = 'end';
+                }
+            });
+        };
+
+        window.restartGame = function() {
+            triggerTransition(() => {
+                gameState = 'start';
+                currentStep = 0;
+                phase = 'choice';
+                selectedOption = null;
+            });
+        };
+
+        // Initial Render
+        render();
+    </script>
+</body>
+</html>
